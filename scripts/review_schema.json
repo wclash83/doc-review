@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DocumentReviewDecision",
+  "description": "审稿决策 JSON Schema — 定义模型输出的每一条审稿判断的格式",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["comment_id", "severity", "match_text", "comment_text", "suggestion"],
+    "properties": {
+      "comment_id": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "批注 ID，从 0 开始递增，必须唯一"
+      },
+      "severity": {
+        "type": "string",
+        "enum": ["CRITICAL", "WARNING", "INFO"],
+        "description": "问题等级：CRITICAL=必须修改/WARNING=建议修改/INFO=提示注意"
+      },
+      "match_text": {
+        "type": "string",
+        "minLength": 2,
+        "description": "在 document.xml 中用于精确匹配定位的原文片段。应尽量短但足够唯一，避免跨段落匹配"
+      },
+      "comment_text": {
+        "type": "string",
+        "minLength": 10,
+        "description": "批注内容，格式：[SEVERITY] 问题描述 + 修改建议。例如 '[CRITICAL] 法律依据过时：合同引用的《合同法》已废止，建议替换为《民法典》'"
+      },
+      "suggestion": {
+        "type": "string",
+        "description": "一句话修改建议，用于审稿摘要表"
+      },
+      "revision": {
+        "type": "object",
+        "description": "可选修订痕迹。如不提供则只加批注不做修订",
+        "required": ["old_text", "new_text"],
+        "properties": {
+          "old_text": {
+            "type": "string",
+            "description": "需要被删除线标记的旧文本。必须是 match_text 的子串，用于 w:del 标签"
+          },
+          "new_text": {
+            "type": "string",
+            "description": "需要被红色新字标记的新文本，用于 w:ins 标签"
+          }
+        }
+      }
+    }
+  }
+}
